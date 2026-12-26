@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\FlaggedResults;
 
 use App\Models\FlaggedResult;
+use App\Models\LecturerMessage;
 use App\Models\ResolutionLog;
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
@@ -12,14 +13,20 @@ class Show extends Component
     public FlaggedResult $flaggedResult;
     public $review_notes = '';
     public $resolution_status = 'approved';
+    public $notify_lecturer = false;
     public $new_ca_score;
     public $new_exam_score;
 
     public function mount(FlaggedResult $flaggedResult)
     {
-        $this->flaggedResult = $flaggedResult->load('result.student', 'result.course');
+        $this->flaggedResult = $flaggedResult->load('result.student', 'result.course.coordinator');
         $this->new_ca_score = $this->flaggedResult->result->ca_score;
         $this->new_exam_score = $this->flaggedResult->result->exam_score;
+    }
+
+    public function updatedResolutionStatus($value)
+    {
+        $this->notify_lecturer = ($value === 'rejected');
     }
 
     public function logResolution()
@@ -37,10 +44,9 @@ class Show extends Component
         $this->validate($rules);
 
         $notes = $this->review_notes;
+        $result = $this->flaggedResult->result;
 
         if ($this->resolution_status === 'correct_score') {
-            $result = $this->flaggedResult->result;
-            
             $oldCa = $result->ca_score;
             $oldExam = $result->exam_score;
 
@@ -51,6 +57,7 @@ class Show extends Component
             elseif ($total >= 60) { $grade = 'B'; $points = 4; }
             elseif ($total >= 50) { $grade = 'C'; $points = 3; }
             elseif ($total >= 45) { $grade = 'D'; $points = 2; }
+            elseif ($total >= 40) { $grade = 'E'; $points = 1; }
 
             $result->update([
                 'ca_score' => $this->new_ca_score,
@@ -63,7 +70,7 @@ class Show extends Component
             $notes = "Scores Corrected (CA: $oldCa -> {$this->new_ca_score}, Exam: $oldExam -> {$this->new_exam_score}). Reason: " . $notes;
         }
 
-        ResolutionLog::create([
+        $log = ResolutionLog::create([
             'flagged_result_id' => $this->flaggedResult->id,
             'review_notes' => $notes,
             'resolution_status' => $this->resolution_status,
@@ -74,7 +81,40 @@ class Show extends Component
             $this->flaggedResult->update(['is_resolved' => true]);
         }
 
-        session()->flash('message', 'Resolution logged successfully.');
+        $flashMessage = 'Resolution logged successfully.';
+
+        // Send resolution message to the course lecturer when lecturer action is needed
+        if ($this->resolution_status === 'rejected' || $this->notify_lecturer) {
+            $course = $result->course;
+            $coordinator = $course?->coordinator;
+
+            if ($coordinator) {
+                $statusLabel = match ($this->resolution_status) {
+                    'rejected' => 'Action Required (Result Rejected)',
+                    'investigating' => 'Under Investigation — Lecturer Input Needed',
+                    'correct_score' => 'Score Correction Notice',
+                    default => 'Resolution Notice',
+                };
+
+                LecturerMessage::create([
+                    'lecturer_id' => $coordinator->id,
+                    'sender_id' => Auth::id(),
+                    'flagged_result_id' => $this->flaggedResult->id,
+                    'resolution_log_id' => $log->id,
+                    'course_id' => $course->id,
+                    'student_id' => $result->student_id,
+                    'subject' => "{$statusLabel}: {$course->code} — {$this->flaggedResult->abnormality_type}",
+                    'message' => $notes,
+                    'is_read' => false,
+                ]);
+
+                $flashMessage = "Resolution logged and a message has been sent to {$coordinator->name}.";
+            } else {
+                $flashMessage = 'Resolution logged, but no lecturer is assigned as coordinator for this course to receive a message.';
+            }
+        }
+
+        session()->flash('message', $flashMessage);
         return $this->redirectRoute('admin.abnormalities.show', $this->flaggedResult->id, navigate: true);
     }
 

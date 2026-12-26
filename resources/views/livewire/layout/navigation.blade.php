@@ -84,6 +84,13 @@ new class extends Component
                 </div>
             </a>
 
+            <a href="{{ route('admin.credit-units') }}" class="flex items-center justify-between px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('admin.credit-units*') ? 'bg-white/20 text-white font-semibold shadow-inner border border-white/10' : 'text-white/80 hover:bg-white/10 hover:text-white' }}" wire:navigate>
+                <div class="flex items-center gap-3">
+                    <svg class="w-5 h-5 {{ request()->routeIs('admin.credit-units*') ? 'text-blue-400' : 'opacity-70' }}" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                    <span class="text-[0.95rem]">Credit Units</span>
+                </div>
+            </a>
+
             <a href="{{ route('admin.abnormalities') }}" class="flex items-center justify-between px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('admin.abnormalities*') ? 'bg-white/20 text-white font-semibold shadow-inner border border-white/10' : 'text-white/80 hover:bg-white/10 hover:text-white' }}" wire:navigate>
                 <div class="flex items-center gap-3">
                     <svg class="w-5 h-5 {{ request()->routeIs('admin.abnormalities*') ? 'text-blue-400' : 'opacity-70' }}" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
@@ -112,6 +119,23 @@ new class extends Component
             <a href="{{ route('lecturer.result-upload') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('lecturer.result-upload') ? 'bg-white/20 text-white font-semibold shadow-inner border border-white/10' : 'text-white/80 hover:bg-white/10 hover:text-white' }}" wire:navigate>
                 <svg class="w-5 h-5 {{ request()->routeIs('lecturer.result-upload') ? 'text-blue-400' : 'opacity-70' }}" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="M8 18v-1"/><path d="M16 18v-3"/></svg>
                 <span class="text-[0.95rem]">Result Upload</span>
+            </a>
+
+            @php
+                $unreadLecturerMessages = \App\Models\LecturerMessage::where('lecturer_id', auth()->id())
+                    ->where('is_read', false)
+                    ->count();
+            @endphp
+            <a href="{{ route('lecturer.messages') }}" class="flex items-center justify-between px-3 py-2.5 rounded-xl transition-all duration-200 {{ request()->routeIs('lecturer.messages*') ? 'bg-white/20 text-white font-semibold shadow-inner border border-white/10' : 'text-white/80 hover:bg-white/10 hover:text-white' }}" wire:navigate>
+                <div class="flex items-center gap-3">
+                    <svg class="w-5 h-5 {{ request()->routeIs('lecturer.messages*') ? 'text-blue-400' : 'opacity-70' }}" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span class="text-[0.95rem]">Resolution Messages</span>
+                </div>
+                @if($unreadLecturerMessages > 0)
+                    <span style="background:#ef4444;color:#fff;font-size:0.7rem;font-weight:700;padding:2px 7px;border-radius:9999px;">
+                        {{ $unreadLecturerMessages }}
+                    </span>
+                @endif
             </a>
         @endrole
     </nav>

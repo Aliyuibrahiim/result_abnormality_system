@@ -198,7 +198,17 @@ class DummyDataSeeder extends Seeder
                                 'result_id' => $result->id,
                                 'abnormality_type' => 'CA Score Exceeds Maximum (45 > 30)',
                             ], [
-                                'severity' => 'high',
+                                'severity' => 'High',
+                                'is_resolved' => false,
+                            ]);
+                        }
+
+                        if ($level == 400 && $i == 1 && $index == 0) {
+                            \App\Models\FlaggedResult::firstOrCreate([
+                                'result_id' => $result->id,
+                                'abnormality_type' => 'Exceeded Maximum Credit Units',
+                            ], [
+                                'severity' => 'High',
                                 'is_resolved' => false,
                             ]);
                         }

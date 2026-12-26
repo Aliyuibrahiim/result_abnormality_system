@@ -11,7 +11,7 @@ class Result extends Model
 
     protected $fillable = [
         'student_id', 'course_id', 'ca_score', 'exam_score', 
-        'total_score', 'grade', 'semester', 'academic_session_id'
+        'total_score', 'grade', 'points', 'semester', 'academic_session_id'
     ];
 
     public function student()

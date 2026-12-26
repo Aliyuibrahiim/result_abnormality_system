@@ -10,11 +10,19 @@
                     <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
                         <div class="sm:col-span-1">
                             <dt class="text-sm font-medium text-gray-500">Student Name</dt>
-                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ $flaggedResult->result->student->name }}</dd>
+                            <dd class="mt-1 text-sm text-gray-900 font-semibold">
+                                {{ $flaggedResult->result->student->first_name }} {{ $flaggedResult->result->student->last_name }}
+                                <span class="block text-xs font-normal text-gray-500">{{ $flaggedResult->result->student->matric_no }}</span>
+                            </dd>
                         </div>
                         <div class="sm:col-span-1">
-                            <dt class="text-sm font-medium text-gray-500">Course</dt>
-                            <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ $flaggedResult->result->course->code }}</dd>
+                            <dt class="text-sm font-medium text-gray-500">Course &amp; Lecturer</dt>
+                            <dd class="mt-1 text-sm text-gray-900 font-semibold">
+                                {{ $flaggedResult->result->course->code }}
+                                <span class="block text-xs font-normal text-gray-500">
+                                    Lecturer: {{ $flaggedResult->result->course->coordinator->name ?? 'Unassigned' }}
+                                </span>
+                            </dd>
                         </div>
                         <div class="sm:col-span-1">
                             <dt class="text-sm font-medium text-gray-500">Abnormality Type</dt>
@@ -111,9 +119,27 @@
                         @endif
 
                         <div class="mb-4">
-                            <label for="review_notes" class="block text-sm font-medium text-gray-700">Review Notes</label>
-                            <textarea wire:model="review_notes" id="review_notes" rows="4" class="mt-1 shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md" placeholder="Explain the findings or resolution..."></textarea>
+                            <label for="review_notes" class="block text-sm font-medium text-gray-700">Review Notes / Message to Lecturer</label>
+                            <textarea wire:model="review_notes" id="review_notes" rows="4" class="mt-1 shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md" placeholder="Explain the findings or instructions for the lecturer..."></textarea>
                             @error('review_notes') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div class="mb-5 p-3 rounded-lg border {{ ($resolution_status === 'rejected' || $notify_lecturer) ? 'bg-blue-50 border-blue-200' : 'bg-gray-50 border-gray-200' }}">
+                            <label class="flex items-start gap-2.5 cursor-pointer">
+                                <input type="checkbox" wire:model.live="notify_lecturer"
+                                    @if($resolution_status === 'rejected') checked disabled @endif
+                                    class="mt-1 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                <span class="text-sm text-gray-700">
+                                    <strong class="block text-gray-900">Send resolution message to lecturer</strong>
+                                    @if ($flaggedResult->result->course->coordinator)
+                                        <span class="text-xs text-gray-600">
+                                            Will notify <strong>{{ $flaggedResult->result->course->coordinator->name }}</strong> in their Resolution Messages inbox.
+                                        </span>
+                                    @else
+                                        <span class="text-xs text-red-600">No lecturer is currently assigned as coordinator for this course.</span>
+                                    @endif
+                                </span>
+                            </label>
                         </div>
 
                         <button type="submit" class="w-full btn-primary justify-center">

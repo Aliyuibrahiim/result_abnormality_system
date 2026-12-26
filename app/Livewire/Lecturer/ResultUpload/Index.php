@@ -23,6 +23,12 @@ class Index extends Component
         
         if ($this->activeSession) {
             $this->courses = Course::where('coordinator_id', Auth::id())->get();
+
+            $requestedCourseId = request()->query('course');
+            if ($requestedCourseId && $this->courses->contains('id', (int) $requestedCourseId)) {
+                $this->selectedCourseId = (int) $requestedCourseId;
+                $this->updatedSelectedCourseId();
+            }
         }
     }
 

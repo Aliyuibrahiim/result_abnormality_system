@@ -46,4 +46,9 @@ class User extends Authenticatable
     {
         return $this->hasOne(Student::class);
     }
+
+    public function lecturerMessages()
+    {
+        return $this->hasMany(LecturerMessage::class, 'lecturer_id');
+    }
 }

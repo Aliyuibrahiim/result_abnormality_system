@@ -20,4 +20,9 @@ class Student extends Model
     {
         return $this->hasMany(Result::class);
     }
+
+    public function courseRegistrations()
+    {
+        return $this->hasMany(CourseRegistration::class);
+    }
 }

@@ -30,6 +30,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
 Route::middleware(['auth', 'role:admin|exam_officer'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('results', App\Livewire\Admin\Results\Index::class)->name('results');
+    Route::get('credit-units', App\Livewire\Admin\CreditUnits\Index::class)->name('credit-units');
     Route::get('abnormalities', App\Livewire\Admin\FlaggedResults\Index::class)->name('abnormalities');
     Route::get('abnormalities/{flaggedResult}', App\Livewire\Admin\FlaggedResults\Show::class)->name('abnormalities.show');
 });
@@ -41,6 +42,7 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')
 
 Route::middleware(['auth', 'role:lecturer|admin'])->prefix('lecturer')->name('lecturer.')->group(function () {
     Route::get('result-upload', App\Livewire\Lecturer\ResultUpload\Index::class)->name('result-upload');
+    Route::get('messages', App\Livewire\Lecturer\Messages\Index::class)->name('messages');
 });
 Route::view('profile', 'profile')
     ->middleware(['auth'])
